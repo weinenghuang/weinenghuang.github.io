@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐻</title>
+<link rel="icon" href="bear.png" type="image/png">
+<style>
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1e1f2f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .card {
+    background: #2b2c3d;
+    border-radius: 16px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card h1 {
+    margin: 0 0 12px;
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+
+  .status {
+    margin-bottom: 20px;
+    font-size: 1rem;
+    color: #aaa;
+  }
+
+  .status-time {
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    color: #ccc;
+  }
+
+  .btn-checkin {
+    background: #4cd964;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    padding: 14px 0;
+    border-radius: 10px;
+    width: 100%;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .btn-checkin:hover {
+    background: #3dbf50;
+  }
+
+  .btn-checkin.animate {
+    animation: jump 0.3s ease;
+  }
+
+  @keyframes jump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .divider {
+    border-top: 1px solid #444;
+    margin: 20px 0;
+  }
+
+  .contact-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  .btn-save {
+    background: #4a4e63;
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+    padding: 12px 0;
+    width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-save:hover {
+    background: #60637c;
+  }
+
+  .current-contact {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #aaa;
+  }
+
+  .footer {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: #666;
+  }
+
+  /* 曲线飘文字特效 */
+  .float-text {
+    position: absolute;
+    font-weight: bold;
+    font-size: 1.2rem;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+    animation: floatCurve 1s ease-out forwards;
+  }
+
+  @keyframes floatCurve {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    25% { transform: translate(20px,-30px) rotate(15deg); opacity: 0.9; }
+    50% { transform: translate(40px,-60px) rotate(-10deg); opacity: 0.7; }
+    75% { transform: translate(60px,-90px) rotate(10deg); opacity: 0.4; }
+    100% { transform: translate(80px,-120px) rotate(-15deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>死了吗</h1>
+  <div class="status">最近一次：<span id="status-text">加载中...</span></div>
+  <div class="status-time" id="status-time"></div>
+
+  <button class="btn-checkin" onclick="checkin()">我还活着</button>
+
+  <div class="divider"></div>
+
+  <input class="contact-input" id="nameInput" placeholder="联系人姓名">
+  <input class="contact-input" id="phoneInput" placeholder="手机号">
+  <button class="btn-save" onclick="saveContact()">保存联系人</button>
+
+  <div class="current-contact" id="current-contact"></div>
+
+  <div class="footer">H5 轻量版 · 本地存储</div>
+</div>
+
+<script>
+  function loadStatus() {
+    fetch("/api/status")
+      .then(r => r.json())
+      .then(d => {
+        const statusText = document.getElementById("status-text");
+        const statusTime = document.getElementById("status-time");
+        if(d.empty){
+          statusText.innerText="未签到";
+          statusTime.innerText="";
+          return;
+        }
+        const last = new Date(d.time);
+        statusText.innerText="已签到";
+        statusTime.innerText=last.toLocaleString();
+      })
+      .catch(()=>{ document.getElementById("status-text").innerText="加载失败"; });
+  }
+
+  function checkin() {
+    const btn = document.querySelector(".btn-checkin");
+    btn.classList.add("animate");
+    setTimeout(()=>btn.classList.remove("animate"),300);
+
+    fetch("/api/checkin",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({name:"🐻", phone:"18711571112"})
+    })
+    .then(r=>r.json())
+    .then(()=>{
+      loadStatus();
+
+      const messages=[
+        "牛逼！又活了一天",
+        "你又活着啦！",
+        "打卡成功，生命值+1",
+        "继续嗨！",
+        "生存大吉！",
+        "活着就是胜利！",
+        "快乐生存中！"
+      ];
+      const msg = messages[Math.floor(Math.random()*messages.length)];
+
+      const floatText=document.createElement("div");
+      floatText.className="float-text";
+      floatText.innerText=msg;
+      const startX = btn.getBoundingClientRect().left + btn.offsetWidth/2;
+      const startY = btn.getBoundingClientRect().top;
+      floatText.style.left=startX + "px";
+      floatText.style.top=startY + "px";
+      floatText.style.color=`hsl(${Math.random()*360},80%,60%)`;
+      floatText.style.fontSize=(14+Math.random()*10)+"px";
+      document.body.appendChild(floatText);
+      setTimeout(()=>floatText.remove(),1000);
+    })
+    .catch(()=>{ alert("❌ 打卡失败"); });
+  }
+
+  function loadContact() {
+    const c = JSON.parse(localStorage.getItem("contact")||"null");
+    if(!c) return;
+    document.getElementById("current-contact").innerText=`当前联系人：${c.name}（${c.phone}）`;
+    document.getElementById("nameInput").value=c.name;
+    document.getElementById("phoneInput").value=c.phone;
+  }
+
+  function saveContact() {
+    const name = document.getElementById("nameInput").value.trim();
+    const phone = document.getElementById("phoneInput").value.trim();
+    if(!name||!phone){ alert("请填写姓名和手机号"); return; }
+    localStorage.setItem("contact",JSON.stringify({name,phone}));
+    loadContact();
+  }
+
+  loadStatus();
+  loadContact();
+</script>
+
+</body>
+</html>
